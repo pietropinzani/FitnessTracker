@@ -5,9 +5,6 @@ from .models import CoachRequest, User
 
 
 class BootstrapFormMixin:
-    """Adds the Bootstrap 'form-control' class to every field widget
-    that doesn't already define one, so templates stay simple."""
-
     def _style_fields(self):
         for field in self.fields.values():
             existing = field.widget.attrs.get('class', '')
@@ -16,9 +13,6 @@ class BootstrapFormMixin:
 
 
 class RegistrationForm(BootstrapFormMixin, UserCreationForm):
-    """Public registration form. Always creates a standard user account;
-    coach accounts are created by the site administrator."""
-
     email = forms.EmailField(required=True)
     date_of_birth = forms.DateField(
         required=False,
@@ -66,8 +60,6 @@ class ProfileForm(BootstrapFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Specialties only make sense for coaches; hide the field entirely
-        # for standard users instead of showing an irrelevant input.
         if not (self.instance and self.instance.is_coach()):
             self.fields.pop('specialties', None)
         self._style_fields()

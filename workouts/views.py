@@ -18,21 +18,13 @@ from .forms import CoachFeedbackForm, GoalForm, ProgressEntryForm, WorkoutForm
 from .models import CoachFeedback, Goal, ProgressEntry, Workout
 
 
-# ---------------------------------------------------------------------------
-# Shared permission mixins
-# ---------------------------------------------------------------------------
-
 class OwnerQuerysetMixin:
-    """Limits list/detail querysets to objects owned by the current user."""
-
     def get_queryset(self):
         qs = super().get_queryset()
         return qs.filter(user=self.request.user)
 
 
 class OwnerRequiredMixin(UserPassesTestMixin):
-    """Object-level permission check: only the owner may update/delete."""
-
     def test_func(self):
         obj = self.get_object()
         return obj.user_id == self.request.user.id
@@ -43,8 +35,6 @@ class OwnerRequiredMixin(UserPassesTestMixin):
 
 
 class CoachRequiredMixin(UserPassesTestMixin):
-    """Restricts a view to users with the 'coach' role."""
-
     def test_func(self):
         return self.request.user.is_authenticated and self.request.user.is_coach()
 
@@ -54,11 +44,6 @@ class CoachRequiredMixin(UserPassesTestMixin):
 
 
 class GoalAccessMixin(UserPassesTestMixin):
-    """Object-level permission check for goals: the goal's owner may always
-    edit/delete it, and so may the coach currently assigned to that owner -
-    coaches can add goals for their athletes, so they should be able to
-    correct or remove them too."""
-
     def test_func(self):
         goal = self.get_object()
         user = self.request.user
@@ -70,10 +55,6 @@ class GoalAccessMixin(UserPassesTestMixin):
         messages.error(self.request, 'You do not have permission to perform this action.')
         return redirect('workouts:dashboard')
 
-
-# ---------------------------------------------------------------------------
-# Dashboard
-# ---------------------------------------------------------------------------
 
 class DashboardView(TemplateView):
     template_name = 'workouts/dashboard.html'
@@ -95,8 +76,6 @@ class DashboardView(TemplateView):
 
     @staticmethod
     def _compute_streak(user):
-        """Consecutive days with at least one logged workout, counting back
-        from today (or from yesterday, if there's no workout today yet)."""
         workout_dates = set(user.workouts.values_list('date', flat=True))
         if not workout_dates:
             return 0
@@ -117,10 +96,6 @@ class DashboardView(TemplateView):
         )['total']
         return total or 0
 
-
-# ---------------------------------------------------------------------------
-# Workouts (full CRUD - the main resource of the app)
-# ---------------------------------------------------------------------------
 
 class WorkoutListView(LoginRequiredMixin, OwnerQuerysetMixin, ListView):
     model = Workout
@@ -197,18 +172,12 @@ class WorkoutDeleteView(LoginRequiredMixin, OwnerRequiredMixin, DeleteView):
         return super().form_valid(form)
 
 
-# ---------------------------------------------------------------------------
-# Goals
-# ---------------------------------------------------------------------------
-
 class GoalListView(LoginRequiredMixin, OwnerQuerysetMixin, ListView):
     model = Goal
     template_name = 'workouts/goal_list.html'
     context_object_name = 'goals'
 
     def get_queryset(self):
-        # Goals with the furthest (largest) target date first; goals with no
-        # target date at all are pushed to the end.
         return super().get_queryset().order_by('-target_date')
 
 
@@ -250,9 +219,6 @@ class GoalDeleteView(LoginRequiredMixin, GoalAccessMixin, DeleteView):
 
 
 class GoalMarkStatusView(LoginRequiredMixin, View):
-    """Quick action from the goals list: mark a goal as achieved or abandoned
-    without going through the full edit form."""
-
     valid_statuses = {'achieved', 'abandoned', 'active'}
 
     def post(self, request, pk, status):
@@ -276,10 +242,6 @@ class GoalMarkStatusView(LoginRequiredMixin, View):
             messages.info(request, f'"{goal.title}" is active again.')
         return redirect('workouts:goal-list')
 
-
-# ---------------------------------------------------------------------------
-# Progress entries
-# ---------------------------------------------------------------------------
 
 class ProgressListView(LoginRequiredMixin, OwnerQuerysetMixin, ListView):
     model = ProgressEntry
@@ -320,10 +282,6 @@ class ProgressDeleteView(LoginRequiredMixin, OwnerRequiredMixin, DeleteView):
     success_url = reverse_lazy('workouts:progress-list')
 
 
-# ---------------------------------------------------------------------------
-# Coach dashboard
-# ---------------------------------------------------------------------------
-
 class CoachDashboardView(LoginRequiredMixin, CoachRequiredMixin, TemplateView):
     template_name = 'workouts/coach_dashboard.html'
 
@@ -334,19 +292,12 @@ class CoachDashboardView(LoginRequiredMixin, CoachRequiredMixin, TemplateView):
 
 
 class AthleteDetailView(LoginRequiredMixin, CoachRequiredMixin, DetailView):
-    """Full profile of one of the coach's athletes: complete workout
-    history, all goals, and a progress chart (weight/body fat) - the
-    coach's equivalent of the athlete's own dashboard/progress pages."""
-
     model = get_user_model()
     template_name = 'workouts/athlete_detail.html'
     context_object_name = 'athlete'
     pk_url_kwarg = 'athlete_id'
 
     def get_queryset(self):
-        # Restricting to the coach's own assigned_users enforces the
-        # permission check: this 404s for any athlete not actually coached
-        # by the current user.
         return self.request.user.assigned_users.all()
 
     def get_context_data(self, **kwargs):
@@ -371,17 +322,12 @@ class AthleteDetailView(LoginRequiredMixin, CoachRequiredMixin, DetailView):
 
 
 class CoachGoalCreateView(LoginRequiredMixin, CoachRequiredMixin, CreateView):
-    """Lets a coach add a goal directly to one of their assigned athletes."""
-
     model = Goal
     form_class = GoalForm
     template_name = 'workouts/goal_form.html'
     success_url = reverse_lazy('workouts:coach-dashboard')
 
     def dispatch(self, request, *args, **kwargs):
-        # get_object_or_404 on the coach's own assigned_users queryset:
-        # this 404s if the athlete isn't actually assigned to this coach,
-        # enforcing the permission check the same way the rest of the app does.
         if request.user.is_authenticated and request.user.is_coach():
             self.athlete = get_object_or_404(
                 request.user.assigned_users, pk=kwargs['athlete_id']

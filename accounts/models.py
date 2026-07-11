@@ -3,13 +3,6 @@ from django.db import models
 
 
 class User(AbstractUser):
-    """Custom user model with a role (standard user or coach).
-
-    A standard user can optionally be linked to a coach (self-referential
-    foreign key). A coach can therefore see every user assigned to them
-    through the related name ``assigned_users``.
-    """
-
     ROLE_USER = 'user'
     ROLE_COACH = 'coach'
     ROLE_CHOICES = (
@@ -53,13 +46,6 @@ class User(AbstractUser):
 
 
 class CoachRequest(models.Model):
-    """An athlete's request to be coached by a specific coach.
-
-    Assignment (``User.coach``) only changes when the coach accepts the
-    request, so athletes can browse coaches and ask, while coaches keep
-    full control over who they take on.
-    """
-
     STATUS_PENDING = 'pending'
     STATUS_ACCEPTED = 'accepted'
     STATUS_DECLINED = 'declined'

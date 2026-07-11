@@ -3,26 +3,20 @@ from django.utils.html import format_html
 
 register = template.Library()
 
-# A small palette of Material-ish colors, picked deterministically from the
-# username so the same person always gets the same color.
 AVATAR_COLORS = [
-    '#F57C00',  # orange (brand primary)
-    '#1976D2',  # blue
-    '#388E3C',  # green
-    '#7B1FA2',  # purple
-    '#C2185B',  # pink
-    '#00796B',  # teal
-    '#5D4037',  # brown
-    '#455A64',  # blue grey
+    '#F57C00',
+    '#1976D2',
+    '#388E3C',
+    '#7B1FA2',
+    '#C2185B',
+    '#00796B',
+    '#5D4037',
+    '#455A64',
 ]
 
 
 @register.simple_tag
 def avatar(user, size=40):
-    """Renders a circular avatar for the user: their uploaded profile
-    picture if they have one, otherwise a colored circle with their
-    initial (deterministic color, based on the username). Usage:
-    {% avatar user 32 %}"""
     username = getattr(user, 'username', '') or ''
     if not username:
         return ''

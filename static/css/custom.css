@@ -1,14 +1,7 @@
-/* -----------------------------------------------------------------------
-   Fitness Tracker theme
-   Palette + elevation follow Google's Material Design guidelines
-   (https://m3.material.io/): a white surface, a single orange primary
-   color, and layered shadows ("elevation") instead of heavy borders.
-   ----------------------------------------------------------------------- */
-
    :root {
-    --md-primary: #F57C00;        /* Material Orange 700 */
-    --md-primary-dark: #E65100;   /* Orange 900, hover/active */
-    --md-primary-light: #FFE0B2;  /* Orange 100, tints */
+    --md-primary: #F57C00;
+    --md-primary-dark: #E65100;
+    --md-primary-light: #FFE0B2;
     --md-on-primary: #FFFFFF;
     --md-surface: #FFFFFF;
     --md-background: #FAFAFA;
@@ -33,8 +26,6 @@
     color: var(--md-on-surface);
   }
 
-  /* Material Design relies on color/weight/elevation for affordance, not
-     underlines - so no link or button-like element should ever show one. */
   a,
   a:hover,
   a:focus,

@@ -21,14 +21,19 @@ users and follow their training, leaving feedback directly on individual workout
 - Create, edit and delete **goals**, with a status (active / achieved / abandoned), including quick
   "mark as achieved / abandoned" actions.
 - Add **progress entries** (weight, body fat %) and see them plotted on a line chart.
-- Edit their own profile (bio, height, date of birth).
+- Edit their own profile (bio, height, date of birth, and an optional profile picture -
+  falls back to a colored initial avatar if none is uploaded).
 - Read feedback left by their coach on individual workouts.
 - **Search for a coach** by specialty, username or bio, and **send a coaching request** with an
-  optional message. Requests can be withdrawn while still pending, from "My Requests".
+  optional message. The current/pending coach and the option to remove or cancel the
+  request live directly on the **"Find a Coach"** page.
 
 ### Coach
-- Dedicated "My athletes" dashboard listing every user assigned to them, including their recent
-  workouts and goals, and can **add a goal directly to one of their athletes**.
+- Dedicated **"My Athletes"** dashboard listing every user assigned to them, and can
+  **add a goal directly to one of their athletes**.
+- A full **athlete profile page** for each assigned athlete: complete workout history,
+  all goals, and a weight/body-fat progress chart.
+- Can **edit or delete** the goals they've created for their athletes.
 - Read-only access to the workouts of their assigned athletes (cannot edit or delete them).
 - Leave feedback comments on an athlete's workout.
 - A dedicated **"Requests" inbox** listing coaching requests received from athletes, with
@@ -56,6 +61,9 @@ users and follow their training, leaving feedback directly on individual workout
 - Form validation with `ModelForm` and custom `clean_*` methods (e.g. workout duration,
   realistic weight range) with user-friendly error messages.
 - Full CRUD on the main resource (`Workout`).
+- Django migrations are included and consistent with the models (`accounts/migrations/`,
+  `workouts/migrations/`) - the project can be recreated from an empty database with
+  `migrate` + `seed_demo_data`.
 - Pre-populated SQLite database with demo accounts and realistic data (see below).
 
 ## Project structure
@@ -144,6 +152,10 @@ Deployed on Render (free tier): `<TODO: add your deployment URL here after deplo
    and send a request to a coach.
 10. Log in as `coach2_demo` / `coach12345`, go to **Requests**, and accept the pending
     request from `user3_demo` — verify `user3_demo` now appears under "My Athletes".
+11. As `coach_demo`, open `user_demo`'s full profile from "My Athletes" (workout history,
+    goals, and progress chart), then edit one of the goals you see there and verify the change.
+12. As `user_demo`, go to **Find a Coach** and try to remove your current coach: you'll land
+    on a confirmation page first (not an instant action) before the change is applied.
 
 ## Notes
 

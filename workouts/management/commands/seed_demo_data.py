@@ -19,7 +19,6 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.stdout.write('Seeding demo data...')
 
-        # --- Superuser / administrator -------------------------------------------------
         admin, _ = User.objects.get_or_create(
             username='admin_demo',
             defaults={'email': 'admin_demo@example.com'},
@@ -30,7 +29,6 @@ class Command(BaseCommand):
         admin.set_password('admin12345')
         admin.save()
 
-        # --- Coaches ------------------------------------------------------------------------
         coach, _ = User.objects.get_or_create(
             username='coach_demo',
             defaults={'email': 'coach_demo@example.com'},
@@ -81,7 +79,6 @@ class Command(BaseCommand):
         coach5.set_password('coach12345')
         coach5.save()
 
-        # --- Standard users -----------------------------------------------------------
         user1, _ = User.objects.get_or_create(
             username='user_demo',
             defaults={'email': 'user_demo@example.com'},
@@ -102,8 +99,6 @@ class Command(BaseCommand):
         user2.set_password('user12345')
         user2.save()
 
-        # A third standard user with no coach yet, so the "find a coach and
-        # send a request" workflow can be tested from a clean state.
         user3, _ = User.objects.get_or_create(
             username='user3_demo',
             defaults={'email': 'user3_demo@example.com'},
@@ -158,8 +153,6 @@ class Command(BaseCommand):
                     notes='',
                 )
 
-        # user3 has no coach yet, so give them a lighter history: fewer
-        # workouts and just a couple of progress entries.
         Workout.objects.filter(user=user3).delete()
         ProgressEntry.objects.filter(user=user3).delete()
 
@@ -184,7 +177,6 @@ class Command(BaseCommand):
                 notes='',
             )
 
-        # --- Coach feedback on one recent workout per user -----------------------------
         for user in [user1, user2]:
             workout = Workout.objects.filter(user=user).order_by('-date').first()
             if workout:
@@ -193,8 +185,6 @@ class Command(BaseCommand):
                     defaults={'comment': 'Great job, keep the intensity up next time!'},
                 )
 
-        # --- Sample coaching requests, so both the athlete and coach inboxes
-        # already have something to show -----------------------------------------------
         CoachRequest.objects.get_or_create(
             athlete=user3, coach=coach2,
             defaults={

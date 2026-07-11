@@ -9,8 +9,5 @@ urlpatterns = [
     path('', include('workouts.urls')),
 ]
 
-# Serve user-uploaded files (profile pictures) during local development.
-# In production, a real web server (or whitenoise-style setup) should serve
-# these instead, but for this assignment's demo/deploy target this is fine.
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

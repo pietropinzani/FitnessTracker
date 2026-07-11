@@ -57,11 +57,6 @@ class Goal(models.Model):
 
     @property
     def time_progress_percent(self):
-        """Percentage of time elapsed between when the goal was created and
-        its target date, clamped to 0-100. Returns None if there's no target
-        date to measure against. Used to render a progress bar on the goals
-        page - a rough visual of "how close is the deadline", not a measure
-        of actual completion."""
         if not self.target_date:
             return None
         created_date = self.created_at.date() if self.created_at else timezone.localdate()

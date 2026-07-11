@@ -46,13 +46,7 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
         return super().form_valid(form)
 
 
-# ---------------------------------------------------------------------------
-# Coach search and coaching requests
-# ---------------------------------------------------------------------------
-
 class StandardUserRequiredMixin(UserPassesTestMixin):
-    """Restricts a view to users with the 'user' (standard) role."""
-
     def test_func(self):
         return self.request.user.is_authenticated and self.request.user.is_standard_user()
 
@@ -62,8 +56,6 @@ class StandardUserRequiredMixin(UserPassesTestMixin):
 
 
 class CoachOnlyMixin(UserPassesTestMixin):
-    """Restricts a view to users with the 'coach' role."""
-
     def test_func(self):
         return self.request.user.is_authenticated and self.request.user.is_coach()
 
@@ -73,8 +65,6 @@ class CoachOnlyMixin(UserPassesTestMixin):
 
 
 class CoachListView(LoginRequiredMixin, StandardUserRequiredMixin, ListView):
-    """Lets a standard user search for a coach by specialty, username or bio."""
-
     model = User
     template_name = 'accounts/coach_list.html'
     context_object_name = 'coaches'
@@ -100,9 +90,6 @@ class CoachListView(LoginRequiredMixin, StandardUserRequiredMixin, ListView):
         for coach in coaches:
             coach.my_request = my_requests.get(coach.id)
 
-        # Pin the athlete's current coach (or the coach they have a pending
-        # request with) to the top of the list, since that's the one action
-        # they're most likely to want (remove / cancel).
         def sort_key(coach):
             if coach.id == self.request.user.coach_id:
                 priority = 0
@@ -115,9 +102,6 @@ class CoachListView(LoginRequiredMixin, StandardUserRequiredMixin, ListView):
         coaches.sort(key=sort_key)
         ctx['coaches'] = coaches
 
-        # An athlete can only have one coach, and one pending request, at a
-        # time - used by the template to explain why the "send request"
-        # button is hidden for other coaches.
         ctx['user_has_coach'] = self.request.user.coach_id is not None
         ctx['pending_request'] = CoachRequest.objects.filter(
             athlete=self.request.user, status=CoachRequest.STATUS_PENDING
@@ -126,13 +110,6 @@ class CoachListView(LoginRequiredMixin, StandardUserRequiredMixin, ListView):
 
 
 class CoachRequestCreateView(LoginRequiredMixin, StandardUserRequiredMixin, View):
-    """Sends a coaching request from the current athlete to a chosen coach.
-
-    An athlete can have at most one coach, and at most one pending request,
-    at a time: this avoids the ambiguous situation where two coaches accept
-    two different requests from the same athlete and silently overwrite
-    each other."""
-
     def post(self, request, coach_id):
         coach = get_object_or_404(User, pk=coach_id, role=User.ROLE_COACH)
 
@@ -168,10 +145,6 @@ class CoachRequestCreateView(LoginRequiredMixin, StandardUserRequiredMixin, View
 
 
 class CoachRequestWithdrawView(LoginRequiredMixin, StandardUserRequiredMixin, View):
-    """Lets an athlete cancel a request they sent, as long as it's still
-    pending. Shows a confirmation page first, matching the delete flow used
-    for workouts/goals/progress entries."""
-
     template_name = 'accounts/coach_request_withdraw_confirm.html'
 
     def get_object(self, request, pk):
@@ -195,8 +168,6 @@ class CoachRequestWithdrawView(LoginRequiredMixin, StandardUserRequiredMixin, Vi
 
 
 class CoachRequestInboxView(LoginRequiredMixin, CoachOnlyMixin, ListView):
-    """Requests a coach has received from athletes wanting to be coached."""
-
     model = CoachRequest
     template_name = 'accounts/coach_request_inbox.html'
     context_object_name = 'requests'
@@ -206,10 +177,6 @@ class CoachRequestInboxView(LoginRequiredMixin, CoachOnlyMixin, ListView):
 
 
 class CoachRequestRespondView(LoginRequiredMixin, CoachOnlyMixin, View):
-    """Lets a coach accept or decline a pending request. Accepting assigns
-    the athlete's ``coach`` field, exactly like an admin would in the admin
-    panel, but through a self-service workflow."""
-
     def post(self, request, pk, action):
         coach_request = get_object_or_404(CoachRequest, pk=pk, coach=request.user)
 
@@ -236,12 +203,6 @@ class CoachRequestRespondView(LoginRequiredMixin, CoachOnlyMixin, View):
 
 
 class RemoveAthleteView(LoginRequiredMixin, CoachOnlyMixin, View):
-    """Lets a coach unassign one of their athletes. The athlete keeps all
-    their own data (workouts, goals, progress); only the coach link is
-    removed, and they can request a coach again at any time. Shows a
-    confirmation page first, matching the delete flow used for
-    workouts/goals/progress entries."""
-
     template_name = 'accounts/remove_athlete_confirm.html'
 
     def get_object(self, request, athlete_id):
@@ -260,10 +221,6 @@ class RemoveAthleteView(LoginRequiredMixin, CoachOnlyMixin, View):
 
 
 class RemoveCoachView(LoginRequiredMixin, StandardUserRequiredMixin, View):
-    """Lets an athlete remove their currently assigned coach. Shows a
-    confirmation page first, matching the delete flow used for
-    workouts/goals/progress entries."""
-
     template_name = 'accounts/remove_coach_confirm.html'
 
     def get(self, request):
