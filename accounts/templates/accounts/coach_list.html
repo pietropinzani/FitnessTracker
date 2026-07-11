@@ -47,17 +47,10 @@
               </p>
 
             {% else %}
-              {% if coach.my_request.status == 'accepted' %}
-                <p class="text-muted small mb-1">You were previously coached by them.</p>
-              {% elif coach.my_request.status == 'declined' %}
-                <p class="text-muted small mb-1">Your previous request was declined.</p>
-              {% endif %}
               <form method="post" action="{% url 'accounts:coach-request-create' coach.pk %}">
                 {% csrf_token %}
                 <textarea name="message" class="form-control form-control-sm mb-2" rows="2" placeholder="Optional message to the coach..."></textarea>
-                <button type="submit" class="btn btn-sm btn-primary">
-                  {% if coach.my_request %}Send another request{% else %}Send request{% endif %}
-                </button>
+                <button type="submit" class="btn btn-sm btn-primary">Send request</button>
               </form>
             {% endif %}
           </div>

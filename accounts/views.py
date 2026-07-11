@@ -83,9 +83,9 @@ class CoachListView(LoginRequiredMixin, StandardUserRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx['query'] = self.request.GET.get('q', '')
-        my_requests = {
-            r.coach_id: r for r in CoachRequest.objects.filter(athlete=self.request.user)
-        }
+        my_requests = {}
+        for r in CoachRequest.objects.filter(athlete=self.request.user).order_by('-created_at'):
+            my_requests.setdefault(r.coach_id, r)
         coaches = list(ctx['coaches'])
         for coach in coaches:
             coach.my_request = my_requests.get(coach.id)
@@ -131,15 +131,24 @@ class CoachRequestCreateView(LoginRequiredMixin, StandardUserRequiredMixin, View
             )
             return redirect('accounts:coach-list')
 
-        if CoachRequest.objects.filter(
-            athlete=request.user, coach=coach, status=CoachRequest.STATUS_PENDING
-        ).exists():
+        existing_qs = CoachRequest.objects.filter(athlete=request.user, coach=coach).order_by('-created_at')
+        existing = existing_qs.first()
+        if existing and existing.status == CoachRequest.STATUS_PENDING:
             messages.info(request, f'You already have a pending request to {coach.username}.')
             return redirect('accounts:coach-list')
 
         form = CoachRequestForm(request.POST)
         message = form.data.get('message', '').strip() if form.is_valid() else ''
-        CoachRequest.objects.create(athlete=request.user, coach=coach, message=message)
+
+        if existing:
+            existing_qs.exclude(pk=existing.pk).delete()
+            existing.status = CoachRequest.STATUS_PENDING
+            existing.message = message
+            existing.responded_at = None
+            existing.save(update_fields=['status', 'message', 'responded_at'])
+        else:
+            CoachRequest.objects.create(athlete=request.user, coach=coach, message=message)
+
         messages.success(request, f'Request sent to {coach.username}.')
         return redirect('accounts:coach-list')
 
