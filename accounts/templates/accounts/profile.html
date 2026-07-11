@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load avatar_tags %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<h2 class="mb-4 d-flex align-items-center gap-3">
+  {% avatar profile_user 56 %} My profile
+</h2>
+<div class="card">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Username</dt><dd class="col-sm-9">{{ profile_user.username }}</dd>
+      <dt class="col-sm-3">Full name</dt><dd class="col-sm-9">{{ profile_user.first_name }} {{ profile_user.last_name }}</dd>
+      <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ profile_user.email|default:"-" }}</dd>
+      <dt class="col-sm-3">Role</dt><dd class="col-sm-9"><span class="badge bg-info text-dark">{{ profile_user.get_role_display }}</span></dd>
+      {% if profile_user.coach %}
+        <dt class="col-sm-3">Coach</dt><dd class="col-sm-9">{{ profile_user.coach.username }}</dd>
+      {% endif %}
+      <dt class="col-sm-3">Height</dt><dd class="col-sm-9">{{ profile_user.height_cm|default:"-" }} cm</dd>
+      <dt class="col-sm-3">Date of birth</dt><dd class="col-sm-9">{{ profile_user.date_of_birth|default:"-" }}</dd>
+      <dt class="col-sm-3">Bio</dt><dd class="col-sm-9">{{ profile_user.bio|default:"-" }}</dd>
+    </dl>
+  </div>
+</div>
+<a href="{% url 'accounts:profile-edit' %}" class="btn btn-outline-primary mt-3">Edit profile</a>
+{% endblock %}

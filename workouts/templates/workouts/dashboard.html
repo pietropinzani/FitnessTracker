@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{% if not user.is_authenticated %}
+  <div class="p-5 mb-4 bg-white rounded-3 shadow-sm text-center">
+    <h1 class="display-6">Track your workouts, goals and progress</h1>
+    <p class="lead">A simple fitness tracker to log workouts, set goals, follow your progress and get feedback from your coach.</p>
+    <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg me-2">Log in</a>
+    <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary btn-lg">Register</a>
+  </div>
+
+{% elif user.role == 'coach' %}
+  <h2 class="mb-4">Welcome, coach {{ user.username }}</h2>
+  <p>You are assigned to {{ assigned_users.count }} athlete(s).</p>
+  <a href="{% url 'workouts:coach-dashboard' %}" class="btn btn-primary">Go to my athletes</a>
+
+{% else %}
+  <h2 class="mb-4">Welcome back, {{ user.username }}</h2>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card text-center shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Total workouts</h5>
+          <p class="display-6">{{ workout_count }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-center shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Active goals</h5>
+          <p class="display-6">{{ active_goals }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-center shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Latest weight</h5>
+          <p class="display-6">{% if latest_progress %}{{ latest_progress.weight_kg }} kg{% else %}-{% endif %}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="card text-center shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title"><span class="material-icons align-middle text-primary">local_fire_department</span> Current streak</h5>
+          <p class="display-6">{{ workout_streak }} {% if workout_streak == 1 %}day{% else %}days{% endif %}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card text-center shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title"><span class="material-icons align-middle text-primary">bolt</span> Calories this week</h5>
+          <p class="display-6">{{ weekly_calories }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 mb-4">
+    <a href="{% url 'workouts:workout-create' %}" class="btn btn-primary">Log a workout</a>
+    <a href="{% url 'workouts:goal-create' %}" class="btn btn-outline-primary">Add a goal</a>
+    <a href="{% url 'workouts:progress-create' %}" class="btn btn-outline-primary">Add progress entry</a>
+  </div>
+
+  {% if user.coach %}
+    <div class="card shadow-sm mb-4">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <h6 class="mb-1">Your coach</h6>
+          <p class="mb-0"><strong>{{ user.coach.username }}</strong>{% if user.coach.specialties %} - {{ user.coach.specialties }}{% endif %}</p>
+        </div>
+        <a href="{% url 'accounts:coach-list' %}" class="btn btn-sm btn-outline-primary">View</a>
+      </div>
+    </div>
+  {% endif %}
+
+  <h4>Recent workouts</h4>
+  {% if recent_workouts %}
+    <ul class="list-group">
+      {% for workout in recent_workouts %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <a href="{% url 'workouts:workout-detail' workout.pk %}">{{ workout.get_workout_type_display }} - {{ workout.date }}</a>
+          <span class="badge bg-secondary rounded-pill">{{ workout.duration_minutes }} min</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted">No workouts logged yet.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

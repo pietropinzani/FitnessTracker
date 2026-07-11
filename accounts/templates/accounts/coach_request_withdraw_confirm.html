@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Withdraw Request{% endblock %}
+{% block content %}
+<h2 class="mb-4">Withdraw request</h2>
+<div class="card">
+  <div class="card-body">
+    <p>Are you sure you want to withdraw your request to <strong>{{ coach_request.coach.username }}</strong>?</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, withdraw</button>
+      <a href="{% url 'accounts:coach-list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

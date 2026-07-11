@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete Goal{% endblock %}
+{% block content %}
+<h2 class="mb-4">Delete goal</h2>
+<div class="card">
+  <div class="card-body">
+    <p>Are you sure you want to delete the goal <strong>{{ object.title }}</strong>?</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+      <a href="{% if object.user != request.user %}{% url 'workouts:athlete-detail' object.user_id %}{% else %}{% url 'workouts:goal-list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

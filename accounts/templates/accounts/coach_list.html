@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load avatar_tags %}
+{% block title %}Find a Coach{% endblock %}
+{% block content %}
+<h2 class="mb-4">Find a coach</h2>
+
+<form method="get" class="mb-4 d-flex gap-2">
+  <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search by specialty, username or bio (e.g. running, weight loss)...">
+  <button type="submit" class="btn btn-primary">Search</button>
+  {% if query %}<a href="{% url 'accounts:coach-list' %}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+</form>
+
+{% if coaches %}
+  <div class="row g-3">
+    {% for coach in coaches %}
+      <div class="col-md-6">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title d-flex align-items-center gap-2">
+              {% avatar coach 40 %} {{ coach.username }}
+            </h5>
+            {% if coach.specialties %}
+              <p class="text-muted small mb-2"><strong>Specialties:</strong> {{ coach.specialties }}</p>
+            {% endif %}
+            {% if coach.bio %}
+              <p class="card-text">{{ coach.bio }}</p>
+            {% endif %}
+
+            {% if coach.id == user.coach_id %}
+              <span class="badge bg-success mb-2 d-block">Your current coach</span>
+              <a href="{% url 'accounts:remove-coach' %}" class="btn btn-sm btn-outline-danger">Remove coach</a>
+
+            {% elif coach.my_request and coach.my_request.status == 'pending' %}
+              <span class="badge bg-warning text-dark mb-2 d-block">Request pending</span>
+              <a href="{% url 'accounts:coach-request-withdraw' coach.my_request.pk %}" class="btn btn-sm btn-outline-danger">Cancel request</a>
+
+            {% elif user_has_coach %}
+              <p class="text-muted small mb-0">
+                You already have a coach (<strong>{{ user.coach.username }}</strong>).
+                Remove them above to request someone else.
+              </p>
+
+            {% elif pending_request %}
+              <p class="text-muted small mb-0">
+                You already have a pending request to <strong>{{ pending_request.coach.username }}</strong>.
+                Cancel it above to request someone else.
+              </p>
+
+            {% else %}
+              {% if coach.my_request.status == 'accepted' %}
+                <p class="text-muted small mb-1">You were previously coached by them.</p>
+              {% elif coach.my_request.status == 'declined' %}
+                <p class="text-muted small mb-1">Your previous request was declined.</p>
+              {% endif %}
+              <form method="post" action="{% url 'accounts:coach-request-create' coach.pk %}">
+                {% csrf_token %}
+                <textarea name="message" class="form-control form-control-sm mb-2" rows="2" placeholder="Optional message to the coach..."></textarea>
+                <button type="submit" class="btn btn-sm btn-primary">
+                  {% if coach.my_request %}Send another request{% else %}Send request{% endif %}
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">No coaches match your search.</p>
+{% endif %}
+{% endblock %}

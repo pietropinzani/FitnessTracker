@@ -1,0 +1,96 @@
+{% load static %}
+{% load avatar_tags %}
+{% load nav_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Fitness Tracker{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Google+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/material-icons@1.13.12/iconfont/material-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/custom.css' %}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-white mb-4 md-appbar">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'workouts:dashboard' %}">
+      <span class="material-icons align-middle">fitness_center</span> Fitness Tracker
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <div class="row w-100 gx-2">
+        <div class="col-6">
+          <ul class="navbar-nav flex-lg-row">
+            {% if user.is_authenticated %}
+              {% if user.role == 'coach' %}
+                <li class="nav-item">
+                  <a class="nav-link {% nav_active 'workouts:coach-dashboard' 'workouts:coach-goal-create' 'accounts:remove-athlete' %}" href="{% url 'workouts:coach-dashboard' %}">My Athletes</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link {% nav_active 'accounts:coach-request-inbox' %}" href="{% url 'accounts:coach-request-inbox' %}">Requests</a>
+                </li>
+              {% else %}
+                <li class="nav-item">
+                  <a class="nav-link {% nav_active 'workouts:workout-list' 'workouts:workout-detail' 'workouts:workout-create' 'workouts:workout-update' 'workouts:workout-delete' %}" href="{% url 'workouts:workout-list' %}">Workouts</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link {% nav_active 'workouts:goal-list' 'workouts:goal-create' 'workouts:goal-update' 'workouts:goal-delete' %}" href="{% url 'workouts:goal-list' %}">Goals</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link {% nav_active 'workouts:progress-list' 'workouts:progress-create' 'workouts:progress-delete' %}" href="{% url 'workouts:progress-list' %}">Progress</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link {% nav_active 'accounts:coach-list' 'accounts:coach-request-withdraw' 'accounts:remove-coach' %}" href="{% url 'accounts:coach-list' %}">Find a Coach</a>
+                </li>
+              {% endif %}
+              {% if user.is_superuser %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Admin</a></li>
+              {% endif %}
+            {% endif %}
+          </ul>
+        </div>
+        <div class="col-6 text-end">
+          <ul class="navbar-nav flex-lg-row justify-content-lg-end align-items-end align-items-lg-center">
+            {% if user.is_authenticated %}
+              <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2" href="{% url 'accounts:profile' %}">
+                  {% avatar user 28 %} {{ user.username }}
+                </a>
+              </li>
+              <li class="nav-item">
+                <form method="post" action="{% url 'accounts:logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="nav-link border-0 bg-transparent" style="cursor: pointer;">Logout</button>
+                </form>
+              </li>
+            {% else %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Login</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'accounts:register' %}">Register</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+<div class="container mb-5">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+  {% block content %}{% endblock %}
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

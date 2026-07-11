@@ -1,0 +1,213 @@
+/* -----------------------------------------------------------------------
+   Fitness Tracker theme
+   Palette + elevation follow Google's Material Design guidelines
+   (https://m3.material.io/): a white surface, a single orange primary
+   color, and layered shadows ("elevation") instead of heavy borders.
+   ----------------------------------------------------------------------- */
+
+   :root {
+    --md-primary: #F57C00;        /* Material Orange 700 */
+    --md-primary-dark: #E65100;   /* Orange 900, hover/active */
+    --md-primary-light: #FFE0B2;  /* Orange 100, tints */
+    --md-on-primary: #FFFFFF;
+    --md-surface: #FFFFFF;
+    --md-background: #FAFAFA;
+    --md-on-surface: #1F1F1F;
+    --md-on-surface-variant: #5F6368;
+    --md-outline: #E0E0E0;
+  
+    --bs-primary: var(--md-primary);
+    --bs-primary-rgb: 245, 124, 0;
+    --bs-link-color: var(--md-primary);
+    --bs-link-color-rgb: 245, 124, 0;
+    --bs-link-hover-color: var(--md-primary-dark);
+    --bs-link-hover-color-rgb: 230, 81, 0;
+    --bs-body-font-family: 'Roboto', 'Google Sans', -apple-system, sans-serif;
+    --bs-body-color: var(--md-on-surface);
+    --bs-body-bg: var(--md-background);
+  }
+  
+  body {
+    background-color: var(--md-background);
+    font-family: var(--bs-body-font-family);
+    color: var(--md-on-surface);
+  }
+
+  /* Material Design relies on color/weight/elevation for affordance, not
+     underlines - so no link or button-like element should ever show one. */
+  a,
+  a:hover,
+  a:focus,
+  a:active {
+    text-decoration: none;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  
+  .md-appbar {
+    box-shadow: 0 1px 2px 0 rgba(60, 64, 67, .3), 0 1px 3px 1px rgba(60, 64, 67, .15);
+  }
+  
+  .navbar-brand {
+    font-weight: 500;
+    color: var(--md-primary) !important;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  
+  .navbar .nav-link {
+    color: var(--md-on-surface-variant) !important;
+    font-weight: 500;
+    border-bottom: 3px solid transparent;
+    padding-bottom: calc(0.5rem - 3px) !important;
+  }
+
+  .navbar .nav-link:hover {
+    color: var(--md-primary) !important;
+  }
+
+  .navbar .nav-link.active {
+    color: var(--md-primary) !important;
+    border-bottom-color: var(--md-primary);
+  }
+  
+  .card,
+  .table-responsive > .table,
+  form.bg-white {
+    background-color: var(--md-surface);
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 1px 2px 0 rgba(60, 64, 67, .3), 0 1px 3px 1px rgba(60, 64, 67, .15);
+  }
+  
+  .card {
+    transition: box-shadow 0.2s ease;
+  }
+  
+  .card:hover {
+    box-shadow: 0 1px 3px 0 rgba(60, 64, 67, .3), 0 4px 8px 3px rgba(60, 64, 67, .15);
+  }
+  
+  .table {
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  
+  .btn {
+    border-radius: 100px;
+    font-weight: 500;
+    padding: 0.5rem 1.25rem;
+    text-transform: none;
+  }
+  
+  .btn-primary {
+    background-color: var(--md-primary);
+    border-color: var(--md-primary);
+    color: var(--md-on-primary);
+  }
+  
+  .btn-primary:hover,
+  .btn-primary:focus,
+  .btn-primary:active {
+    background-color: var(--md-primary-dark) !important;
+    border-color: var(--md-primary-dark) !important;
+  }
+  
+  .btn-outline-primary {
+    color: var(--md-primary);
+    border-color: var(--md-primary);
+  }
+  
+  .btn-outline-primary:hover {
+    background-color: var(--md-primary);
+    border-color: var(--md-primary);
+    color: var(--md-on-primary);
+  }
+  
+  .btn-outline-secondary {
+    color: var(--md-on-surface-variant);
+    border-color: var(--md-outline);
+  }
+  
+  .btn-link {
+    color: var(--md-on-surface-variant);
+    text-decoration: none;
+  }
+  
+  .badge {
+    border-radius: 100px;
+    font-weight: 500;
+    padding: 0.4em 0.8em;
+  }
+  
+  .badge.bg-primary,
+  .badge.bg-info {
+    background-color: var(--md-primary-light) !important;
+    color: var(--md-primary-dark) !important;
+  }
+  
+  .badge.bg-success {
+    background-color: #E6F4EA !important;
+    color: #1E7E34 !important;
+  }
+  
+  .badge.bg-secondary {
+    background-color: #EEEEEE !important;
+    color: var(--md-on-surface-variant) !important;
+  }
+  
+  .form-control,
+  .form-select {
+    border-radius: 8px;
+    border-color: var(--md-outline);
+  }
+  
+  .form-control:focus,
+  .form-select:focus {
+    border-color: var(--md-primary);
+    box-shadow: 0 0 0 0.2rem rgba(245, 124, 0, 0.15);
+  }
+  
+  .form-label {
+    font-weight: 500;
+    color: var(--md-on-surface-variant);
+  }
+  
+  .alert {
+    border: none;
+    border-radius: 12px;
+  }
+  
+  .alert-success { background-color: #E6F4EA; color: #1E7E34; }
+  .alert-danger { background-color: #FCE8E6; color: #C5221F; }
+  .alert-info { background-color: var(--md-primary-light); color: var(--md-primary-dark); }
+  .alert-warning { background-color: #FEF7E0; color: #B06000; }
+  
+  .text-primary { color: var(--md-primary) !important; }
+  .bg-primary { background-color: var(--md-primary) !important; }
+  .border-primary { border-color: var(--md-primary) !important; }
+  
+  .display-6 {
+    color: var(--md-primary);
+    font-weight: 700;
+  }
+  
+  .material-icons {
+    font-size: 1.25rem;
+    vertical-align: text-bottom;
+  }
+
+  .avatar-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #FFFFFF;
+    font-weight: 500;
+    flex-shrink: 0;
+    text-align: center;
+  }

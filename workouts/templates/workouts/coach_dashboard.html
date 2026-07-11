@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load avatar_tags %}
+{% block title %}My Athletes{% endblock %}
+{% block content %}
+<h2 class="mb-4">My athletes</h2>
+
+{% if assigned_users %}
+  <div class="row g-3">
+    {% for athlete in assigned_users %}
+      <div class="col-md-6">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <a href="{% url 'workouts:athlete-detail' athlete.pk %}" class="text-reset">
+                <h5 class="card-title d-flex align-items-center gap-2">
+                  {% avatar athlete 40 %} {{ athlete.username }}
+                </h5>
+              </a>
+              <a href="{% url 'workouts:coach-goal-create' athlete.pk %}" class="btn btn-sm btn-primary">Add goal</a>
+            </div>
+            <p class="text-muted mb-2">{{ athlete.workouts.count }} workouts logged - {{ athlete.goals.count }} goals</p>
+
+            <h6>Recent workouts</h6>
+            <ul class="list-group list-group-flush mb-3">
+              {% for workout in athlete.workouts.all|slice:":5" %}
+                <li class="list-group-item px-0">
+                  <a href="{% url 'workouts:workout-detail' workout.pk %}">{{ workout.get_workout_type_display }} - {{ workout.date }}</a>
+                </li>
+              {% empty %}
+                <li class="list-group-item px-0 text-muted">No workouts yet.</li>
+              {% endfor %}
+            </ul>
+
+            <h6>Goals</h6>
+            <ul class="list-group list-group-flush mb-3">
+              {% for goal in athlete.goals.all|slice:":5" %}
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                  <span>{{ goal.title }}</span>
+                  <div class="d-flex align-items-center gap-2">
+                    {% if goal.status == 'achieved' %}
+                      <span class="badge bg-success">Achieved</span>
+                    {% elif goal.status == 'abandoned' %}
+                      <span class="badge bg-secondary">Abandoned</span>
+                    {% else %}
+                      <span class="badge bg-primary">Active</span>
+                    {% endif %}
+                    <a href="{% url 'workouts:goal-update' goal.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  </div>
+                </li>
+              {% empty %}
+                <li class="list-group-item px-0 text-muted">No goals yet.</li>
+              {% endfor %}
+            </ul>
+
+            <div class="d-flex gap-2">
+              <a href="{% url 'workouts:athlete-detail' athlete.pk %}" class="btn btn-sm btn-outline-primary">View full profile</a>
+              <a href="{% url 'accounts:remove-athlete' athlete.pk %}" class="btn btn-sm btn-outline-danger">Remove athlete</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">No athletes are currently assigned to you.</p>
+{% endif %}
+{% endblock %}

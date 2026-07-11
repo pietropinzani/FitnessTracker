@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Workout Detail{% endblock %}
+{% block content %}
+<h2 class="mb-4">{{ workout.get_workout_type_display }} - {{ workout.date }}</h2>
+<div class="card mb-4">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Athlete</dt><dd class="col-sm-9">{{ workout.user.username }}</dd>
+      <dt class="col-sm-3">Duration</dt><dd class="col-sm-9">{{ workout.duration_minutes }} minutes</dd>
+      <dt class="col-sm-3">Calories burned</dt><dd class="col-sm-9">{{ workout.calories_burned|default:"-" }}</dd>
+      <dt class="col-sm-3">Notes</dt><dd class="col-sm-9">{{ workout.notes|default:"-" }}</dd>
+    </dl>
+  </div>
+</div>
+
+{% if workout.user == user %}
+  <a href="{% url 'workouts:workout-update' workout.pk %}" class="btn btn-outline-primary mb-4">Edit</a>
+  <a href="{% url 'workouts:workout-delete' workout.pk %}" class="btn btn-outline-danger mb-4">Delete</a>
+{% endif %}
+
+<h4>Coach feedback</h4>
+{% if feedback_list %}
+  <ul class="list-group mb-4">
+    {% for fb in feedback_list %}
+      <li class="list-group-item">
+        <strong>{{ fb.coach.username }}</strong> ({{ fb.created_at|date:"d/m/Y H:i" }}):<br>
+        {{ fb.comment }}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="text-muted">No feedback yet.</p>
+{% endif %}
+
+{% if user.role == 'coach' %}
+  <form method="post" class="bg-white p-3 rounded-3 shadow-sm">
+    {% csrf_token %}
+    {% for field in feedback_form %}
+      <div class="mb-3">
+        {{ field }}
+        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Add feedback</button>
+  </form>
+{% endif %}
+{% endblock %}

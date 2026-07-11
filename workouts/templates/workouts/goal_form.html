@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Goal{% endblock %}
+{% block content %}
+<h2 class="mb-4">
+  {% if athlete %}Add a goal for {{ athlete.username }}
+  {% elif object %}Edit goal
+  {% else %}Add a goal
+  {% endif %}
+</h2>
+<form method="post" novalidate class="bg-white p-4 rounded-3 shadow-sm">
+  {% csrf_token %}
+  {% for field in form %}
+    <div class="mb-3">
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}
+        <div class="text-danger small">{{ error }}</div>
+      {% endfor %}
+    </div>
+  {% endfor %}
+  <button type="submit" class="btn btn-primary">Save</button>
+  <a href="{% if athlete %}{% url 'workouts:coach-dashboard' %}{% elif object and object.user != request.user %}{% url 'workouts:athlete-detail' object.user_id %}{% else %}{% url 'workouts:goal-list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+  {% if object %}
+    <a href="{% url 'workouts:goal-delete' object.pk %}" class="btn btn-outline-danger">Delete</a>
+  {% endif %}
+</form>
+{% endblock %}

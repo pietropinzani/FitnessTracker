@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}My Progress{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>My progress</h2>
+  <a href="{% url 'workouts:progress-create' %}" class="btn btn-primary">Add entry</a>
+</div>
+
+{% if entries %}
+  <div class="card mb-4 shadow-sm">
+    <div class="card-body">
+      <div id="chartWrapper" style="position: relative; width: 100%;">
+        <canvas id="weightChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover bg-white shadow-sm">
+      <thead><tr><th>Date</th><th>Weight (kg)</th><th>Body fat %</th><th>Notes</th><th></th></tr></thead>
+      <tbody>
+        {% for entry in entries %}
+          <tr>
+            <td>{{ entry.date }}</td>
+            <td>{{ entry.weight_kg }}</td>
+            <td>{{ entry.body_fat_percent|default:"-" }}</td>
+            <td>{{ entry.notes|default:"-" }}</td>
+            <td class="text-end"><a href="{% url 'workouts:progress-delete' entry.pk %}" class="btn btn-sm btn-outline-danger">Delete</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="text-muted">No progress entries yet.</p>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if entries %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  // Keep the chart's aspect ratio by explicitly setting the wrapper's
+  // pixel height from its current width on every resize. This is more
+  // reliable than CSS aspect-ratio tricks or Chart.js's own aspectRatio
+  // option, which can fail to shrink the canvas back down after growing.
+  const chartWrapper = document.getElementById('chartWrapper');
+  const CHART_ASPECT_RATIO = 2.3;
+  const NARROW_BREAKPOINT = 768;
+
+  function resizeChartWrapper() {
+    chartWrapper.style.height = (chartWrapper.offsetWidth / CHART_ASPECT_RATIO) + 'px';
+    if (window.progressChart) {
+      window.progressChart.options.scales.x.ticks.display = window.innerWidth >= NARROW_BREAKPOINT;
+      window.progressChart.update();
+    }
+  }
+  window.addEventListener('resize', resizeChartWrapper);
+
+  const ctx = document.getElementById('weightChart');
+  window.progressChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: {{ chart_labels|safe }},
+      datasets: [
+        {
+          label: 'Weight (kg)',
+          data: {{ chart_data|safe }},
+          borderColor: '#F57C00',
+          backgroundColor: 'rgba(245,124,0,0.15)',
+          tension: 0.3,
+          fill: true,
+          yAxisID: 'y',
+        },
+        {
+          label: 'Body fat (%)',
+          data: {{ chart_body_fat|safe }},
+          borderColor: '#1A73E8',
+          backgroundColor: 'rgba(26,115,232,0.10)',
+          tension: 0.3,
+          fill: false,
+          spanGaps: true,
+          yAxisID: 'y1',
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: true } },
+      scales: {
+        x: {
+          ticks: { display: window.innerWidth >= NARROW_BREAKPOINT },
+        },
+        y: {
+          type: 'linear',
+          position: 'left',
+          title: { display: true, text: 'Weight (kg)' },
+        },
+        y1: {
+          type: 'linear',
+          position: 'right',
+          title: { display: true, text: 'Body fat (%)' },
+          grid: { drawOnChartArea: false },
+        }
+      }
+    }
+  });
+
+  resizeChartWrapper();
+</script>
+{% endif %}
+{% endblock %}

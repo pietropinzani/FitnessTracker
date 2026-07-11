@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% load avatar_tags %}
+{% block title %}{{ athlete.username }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="d-flex align-items-center gap-3 mb-0">
+    {% avatar athlete 48 %} {{ athlete.username }}
+  </h2>
+  <div class="d-flex gap-2">
+    <a href="{% url 'workouts:coach-goal-create' athlete.pk %}" class="btn btn-primary">Add goal</a>
+    <a href="{% url 'workouts:coach-dashboard' %}" class="btn btn-outline-secondary">Back to my athletes</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Total workouts</h5>
+        <p class="display-6">{{ workouts|length }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Active goals</h5>
+        <p class="display-6">{{ goals|length }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Height</h5>
+        <p class="display-6">{{ athlete.height_cm|default:"-" }}{% if athlete.height_cm %} cm{% endif %}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h4>Progress</h4>
+{% if has_progress %}
+  <div class="card mb-4 shadow-sm">
+    <div class="card-body">
+      <div id="chartWrapper" style="position: relative; width: 100%;">
+        <canvas id="weightChart"></canvas>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <p class="text-muted">No progress entries logged yet.</p>
+{% endif %}
+
+<h4>Goals</h4>
+{% if goals %}
+  <div class="row g-3 mb-4">
+    {% for goal in goals %}
+      <div class="col-md-6">
+        <div class="card shadow-sm {% if goal.status == 'achieved' %}border border-success border-2{% elif goal.status == 'abandoned' %}border border-warning border-2{% endif %}">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <h5 class="card-title">{{ goal.title }}</h5>
+              {% if goal.status == 'achieved' %}
+                <span class="badge bg-success">Achieved</span>
+              {% elif goal.status == 'abandoned' %}
+                <span class="badge bg-secondary">Abandoned</span>
+              {% else %}
+                <span class="badge bg-primary">Active</span>
+              {% endif %}
+            </div>
+            <p class="card-text">{{ goal.description|default:"-" }}</p>
+            {% if goal.target_date %}<p class="text-muted small mb-0">Target date: {{ goal.target_date }}</p>{% endif %}
+            <div class="d-flex gap-2 mt-3">
+              <a href="{% url 'workouts:goal-update' goal.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+              <a href="{% url 'workouts:goal-delete' goal.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">No goals set yet.</p>
+{% endif %}
+
+<h4>Workout history</h4>
+{% if workouts %}
+  <div class="table-responsive">
+    <table class="table table-hover bg-white shadow-sm">
+      <thead>
+        <tr><th>Date</th><th>Type</th><th>Duration</th><th>Calories</th></tr>
+      </thead>
+      <tbody>
+        {% for workout in workouts %}
+          <tr class="workout-row" style="cursor: pointer;" onclick="window.location='{% url 'workouts:workout-detail' workout.pk %}';">
+            <td>{{ workout.date }}</td>
+            <td>{{ workout.get_workout_type_display }}</td>
+            <td>{{ workout.duration_minutes }} min</td>
+            <td>{{ workout.calories_burned|default:"-" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="text-muted">No workouts logged yet.</p>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if has_progress %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const chartWrapper = document.getElementById('chartWrapper');
+  const CHART_ASPECT_RATIO = 2.3;
+  const NARROW_BREAKPOINT = 768;
+
+  function resizeChartWrapper() {
+    chartWrapper.style.height = (chartWrapper.offsetWidth / CHART_ASPECT_RATIO) + 'px';
+    if (window.progressChart) {
+      window.progressChart.options.scales.x.ticks.display = window.innerWidth >= NARROW_BREAKPOINT;
+      window.progressChart.update();
+    }
+  }
+  window.addEventListener('resize', resizeChartWrapper);
+
+  const ctx = document.getElementById('weightChart');
+  window.progressChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: {{ chart_labels|safe }},
+      datasets: [
+        {
+          label: 'Weight (kg)',
+          data: {{ chart_data|safe }},
+          borderColor: '#F57C00',
+          backgroundColor: 'rgba(245,124,0,0.15)',
+          tension: 0.3,
+          fill: true,
+          yAxisID: 'y',
+        },
+        {
+          label: 'Body fat (%)',
+          data: {{ chart_body_fat|safe }},
+          borderColor: '#1A73E8',
+          backgroundColor: 'rgba(26,115,232,0.10)',
+          tension: 0.3,
+          fill: false,
+          spanGaps: true,
+          yAxisID: 'y1',
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: true } },
+      scales: {
+        x: {
+          ticks: { display: window.innerWidth >= NARROW_BREAKPOINT },
+        },
+        y: {
+          type: 'linear',
+          position: 'left',
+          title: { display: true, text: 'Weight (kg)' },
+        },
+        y1: {
+          type: 'linear',
+          position: 'right',
+          title: { display: true, text: 'Body fat (%)' },
+          grid: { drawOnChartArea: false },
+        }
+      }
+    }
+  });
+
+  resizeChartWrapper();
+</script>
+{% endif %}
+{% endblock %}

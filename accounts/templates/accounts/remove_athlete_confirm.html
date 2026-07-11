@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Remove Athlete{% endblock %}
+{% block content %}
+<h2 class="mb-4">Remove athlete</h2>
+<div class="card">
+  <div class="card-body">
+    <p>Are you sure you want to remove <strong>{{ athlete.username }}</strong> from your athletes?
+       They will keep their own data and can request a coach again later.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, remove</button>
+      <a href="{% url 'workouts:coach-dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

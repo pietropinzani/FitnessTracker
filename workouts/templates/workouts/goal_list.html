@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}My Goals{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>My goals</h2>
+  <a href="{% url 'workouts:goal-create' %}" class="btn btn-primary">Add a goal</a>
+</div>
+
+{% if goals %}
+  <div class="row g-3">
+    {% for goal in goals %}
+      <div class="col-md-6">
+        <div class="card shadow-sm {% if goal.status == 'achieved' %}border border-success border-2{% elif goal.status == 'abandoned' %}border border-warning border-2{% endif %}">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <h5 class="card-title">{{ goal.title }}</h5>
+              {% if goal.status == 'achieved' %}
+                <span class="badge bg-success"><span class="material-icons align-middle" style="font-size: 0.9rem;">emoji_events</span> Achieved</span>
+              {% elif goal.status == 'abandoned' %}
+                <span class="badge bg-secondary">Abandoned</span>
+              {% else %}
+                <span class="badge bg-primary">Active</span>
+              {% endif %}
+            </div>
+            <p class="card-text">{{ goal.description|default:"-" }}</p>
+            <p class="text-muted small mb-1">Set on: {{ goal.created_at|date:"d M Y" }}</p>
+            {% if goal.target_date %}<p class="text-muted small mb-1">Target date: {{ goal.target_date }}</p>{% endif %}
+            {% if goal.status == 'active' and goal.time_progress_percent is not None %}
+              <div class="progress mb-1" style="height: 6px;">
+                <div class="progress-bar {% if goal.time_progress_percent >= 100 %}bg-danger{% elif goal.time_progress_percent >= 75 %}bg-warning{% else %}bg-primary{% endif %}"
+                     role="progressbar" style="width: {{ goal.time_progress_percent }}%;"
+                     aria-valuenow="{{ goal.time_progress_percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+              <p class="text-muted small mb-0">
+                {% if goal.time_progress_percent >= 100 %}Target date passed{% else %}{{ goal.time_progress_percent }}% of time elapsed{% endif %}
+              </p>
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              {% if goal.status == 'active' %}
+                <form method="post" action="{% url 'workouts:goal-mark-status' goal.pk 'achieved' %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-success">Achieved</button>
+                </form>
+                <form method="post" action="{% url 'workouts:goal-mark-status' goal.pk 'abandoned' %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">Abandoned</button>
+                </form>
+              {% endif %}
+              <a href="{% url 'workouts:goal-update' goal.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">You haven't set any goals yet.</p>
+{% endif %}
+{% endblock %}

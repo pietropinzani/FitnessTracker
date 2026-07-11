@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete Workout{% endblock %}
+{% block content %}
+<h2 class="mb-4">Delete workout</h2>
+<div class="card">
+  <div class="card-body">
+    <p>Are you sure you want to delete the workout from <strong>{{ object.date }}</strong> ({{ object.get_workout_type_display }})?</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+      <a href="{% url 'workouts:workout-list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
