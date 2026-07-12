@@ -1,166 +1,106 @@
 # Fitness Tracker
 
-**Student:** Pietro Pinzani
-**Course:** Back-end PPM 2026
-**Project type:** Full-Stack Web Application
-**Track:** 5 - Fitness Tracking Application
-**Framework:** Django (server-rendered templates, no DRF)
+Applicazione per il monitoraggio degli allenamenti — Full-Stack Web Application sviluppata con Django 4.2.
+Progetto d'esame per il corso di Progettazione e Produzione Multimediale (Back-end PPM 2026) di **Pietro Pinzani** (A.A. 2025/2026).
 
-## Description
+**Sito online:** https://fitnesstracker-u1p9.onrender.com
 
-Fitness Tracker is a small web application that lets people log their workouts, set
-fitness goals, and track body-weight progress over time. Coaches can be assigned to
-users and follow their training, leaving feedback directly on individual workouts.
+---
 
-## Implemented features (by role)
+Fitness Tracker permette di registrare i propri allenamenti, fissare obiettivi di fitness e monitorare i progressi di peso nel tempo. L'accesso è regolato da due ruoli: l'**Utente standard** gestisce i propri dati, mentre il **Coach** segue gli atleti assegnati e lascia feedback sui loro allenamenti.
 
-### Standard user
-- Register a new account and log in / log out.
-- View a personal dashboard with quick stats (total workouts, active goals, latest weight).
-- Full CRUD (create, read, update, delete) on **workouts** (type, date, duration, calories, notes).
-- Create, edit and delete **goals**, with a status (active / achieved / abandoned), including quick
-  "mark as achieved / abandoned" actions.
-- Add **progress entries** (weight, body fat %) and see them plotted on a line chart.
-- Edit their own profile (bio, height, date of birth, and an optional profile picture -
-  falls back to a colored initial avatar if none is uploaded).
-- Read feedback left by their coach on individual workouts.
-- **Search for a coach** by specialty, username or bio, and **send a coaching request** with an
-  optional message. The current/pending coach and the option to remove or cancel the
-  request live directly on the **"Find a Coach"** page.
+| Capacità | Utente | Coach |
+|---|:---:|:---:|
+| Registrarsi, accedere e modificare il proprio profilo | Sì | Sì |
+| Dashboard personale con statistiche rapide | Sì | — |
+| CRUD completo sui propri allenamenti | Sì | — |
+| Creare/modificare obiettivi e segnarli come raggiunti o abbandonati | Sì | — |
+| Registrare voci di progresso e vederle su un grafico | Sì | — |
+| Cercare un coach e inviare una richiesta di coaching | Sì | — |
+| Vedere gli atleti assegnati e il loro profilo completo | — | Sì |
+| Creare, modificare ed eliminare obiettivi per i propri atleti | — | Sì |
+| Lasciare feedback sugli allenamenti degli atleti | — | Sì |
+| Gestire le richieste ricevute (accettare o rifiutare) | — | Sì |
 
-### Coach
-- Dedicated **"My Athletes"** dashboard listing every user assigned to them, and can
-  **add a goal directly to one of their athletes**.
-- A full **athlete profile page** for each assigned athlete: complete workout history,
-  all goals, and a weight/body-fat progress chart.
-- Can **edit or delete** the goals they've created for their athletes.
-- Read-only access to the workouts of their assigned athletes (cannot edit or delete them).
-- Leave feedback comments on an athlete's workout.
-- A dedicated **"Requests" inbox** listing coaching requests received from athletes, with
-  **Accept / Decline** actions. Accepting a request assigns that athlete to the coach.
+Il coach vede gli allenamenti dei propri atleti in sola lettura e può soltanto aggiungervi un feedback. Un utente ha un solo coach alla volta: l'assegnazione passa da un flusso di richieste (l'utente invia, il coach accetta o rifiuta dalla casella "Requests"). I permessi sono imposti nelle view, non solo nascosti nell'interfaccia.
 
-### Administrator (superuser)
-- Full access to the Django admin panel to manage users, roles, coach assignments,
-  workouts, goals, progress entries and feedback.
+Alcuni dettagli dei contenuti gestiti:
 
-## Technical requirements checklist
+- **Allenamento** — tipo, data, durata, calorie e note.
+- **Obiettivo** — stato attivo / raggiunto / abbandonato, con azioni rapide per cambiarlo.
+- **Progresso** — peso e massa grassa su un grafico a linee (Chart.js).
+- **Dashboard utente** — giorni consecutivi di allenamento e calorie della settimana, oltre alle statistiche di base.
+- **Profilo** — immagine personale o, in mancanza, avatar con l'iniziale colorata.
 
-- 2 Django apps: `accounts` (custom user model, auth, profile) and `workouts`
-  (workouts, goals, progress entries, coach feedback).
-- Relational model: `Workout.user`, `Goal.user`, `ProgressEntry.user` and
-  `CoachFeedback.workout` / `CoachFeedback.coach` are all foreign keys; `User.coach`
-  is a self-referential foreign key linking athletes to their coach; `CoachRequest.athlete`
-  / `CoachRequest.coach` model the self-service coach search and request workflow.
-- Custom user model (`accounts.User`, extends `AbstractUser`) with a `role` field
-  (`user` / `coach`).
-- 2 roles with different permissions enforced in the views (not just in templates):
-  standard users only see/edit their own data; coaches only see assigned athletes and
-  cannot edit their workouts, only add feedback.
-- Class-based views throughout (`ListView`, `CreateView`, `UpdateView`, `DeleteView`,
-  `DetailView`, `TemplateView`).
-- Form validation with `ModelForm` and custom `clean_*` methods (e.g. workout duration,
-  realistic weight range) with user-friendly error messages.
-- Full CRUD on the main resource (`Workout`).
-- Django migrations are included and consistent with the models (`accounts/migrations/`,
-  `workouts/migrations/`) - the project can be recreated from an empty database with
-  `migrate` + `seed_demo_data`.
-- Pre-populated SQLite database with demo accounts and realistic data (see below).
+I dati inseriti vengono validati. Le principali validazioni:
 
-## Project structure
+- durata allenamento maggiore di zero e non oltre 600 minuti; calorie mai negative;
+- titolo obiettivo di almeno 3 caratteri;
+- peso tra 0 e 400 kg, massa grassa (se indicata) tra 0 e 75%;
+- feedback del coach di almeno 3 caratteri;
+- registrazione con le validazioni standard di Django (password robusta, password coincidenti, username univoco) più il controllo di email non già registrata;
+- campi obbligatori vuoti segnalati con errore in stile Django.
 
-```
-fitness-tracker/
-├── accounts/          # custom user model, registration, login, profile
-├── workouts/          # workouts, goals, progress entries, coach feedback
-├── templates/          # base template shared by all pages
-├── static/             # CSS
-├── fitness_tracker/    # project settings, urls, wsgi/asgi
-├── db.sqlite3          # pre-populated demo database
-├── requirements.txt
-└── manage.py
+Il database SQLite (`db.sqlite3`) è incluso e già pre-popolato con dati realistici (30 allenamenti, 8 obiettivi, 19 voci di progresso, feedback e richieste di coaching) e con i seguenti account demo:
+
+| Username | Password | Ruolo |
+|---|---|---|
+| admin_demo | admin12345 | Amministratore (superuser) |
+| coach_demo | coach12345 | Coach |
+| coach2_demo … coach5_demo | coach12345 | Coach |
+| user_demo | user12345 | Utente standard |
+| user2_demo | user12345 | Utente standard |
+| user3_demo | user12345 | Utente standard (senza coach) |
+
+`user_demo` e `user2_demo` sono seguiti da `coach_demo`. `user3_demo` non ha ancora un coach e ha una richiesta in sospeso verso `coach2_demo` e una rifiutata da `coach_demo`. L'account superuser `admin_demo` accede al pannello di amministrazione di Django (`/admin/`) dalla voce **Admin** nella barra di navigazione.
+
+Per eseguire il progetto in locale si clona il repository, si crea e attiva un virtual environment, si installano le dipendenze e si avvia il server. Il database è già incluso, quindi la migrazione serve solo se si vuole ricostruirlo da zero.
+
+```bash
+git clone https://github.com/pietropinzani/FitnessTracker.git
+cd FitnessTracker
+python3 -m venv venv
+source venv/bin/activate        # Mac/Linux
+venv\Scripts\activate           # Windows
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
 ```
 
-## Local installation instructions
+Per ricreare il database da zero, dopo le migrazioni si usa il comando di popolamento incluso:
 
-1. Clone the repository:
-   ```bash
-   git clone <YOUR_REPOSITORY_URL>
-   cd fitness-tracker
-   ```
-2. Create and activate a virtual environment:
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate        # on Windows: venv\Scripts\activate
-   ```
-3. Install the dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Apply migrations (the repository already ships a populated `db.sqlite3`, this
-   step is only needed if you want to rebuild the database from scratch):
-   ```bash
-   python manage.py migrate
-   python manage.py seed_demo_data
-   ```
-5. Start the development server:
-   ```bash
-   python manage.py runserver
-   ```
-6. Open http://127.0.0.1:8000 in your browser.
+```bash
+python manage.py migrate
+python manage.py seed_demo_data
+```
 
-## Database
+## Test dal browser
 
-The repository includes `db.sqlite3`, already populated with demo accounts and
-realistic workouts, goals and progress entries for two demo users, generated with
-the custom management command `python manage.py seed_demo_data`.
+Il comportamento dei permessi si può verificare dal browser così:
 
-## Demo accounts
+1. Accedere come `user_demo`: creare un allenamento (Workouts → Log a workout), poi modificarlo, aggiungere un obiettivo e una voce di progresso, verificando che il grafico del peso si aggiorni.
+2. Fare logout e accedere come `coach_demo`: da "My Athletes" aprire un allenamento di `user_demo` e lasciare un feedback.
+3. Tornare come `user_demo`: il feedback del coach è ora visibile sull'allenamento.
+4. Sempre come `user_demo`, aprire direttamente l'allenamento di un altro utente cambiando l'id nell'indirizzo (es. di `user2_demo`): l'accesso viene negato e si viene reindirizzati con un messaggio di errore.
 
-| Username     | Password     | Role                     |
-|--------------|--------------|--------------------------|
-| admin_demo   | admin12345   | Administrator (superuser)|
-| coach_demo   | coach12345   | Coach                    |
-| coach2_demo  | coach12345   | Coach                    |
-| coach3_demo  | coach12345   | Coach                    |
-| coach4_demo  | coach12345   | Coach                    |
-| coach5_demo  | coach12345   | Coach                    |
-| user_demo    | user12345    | Standard user            |
-| user2_demo   | user12345    | Standard user            |
-| user3_demo   | user12345    | Standard user (no coach yet)|
+## Tecnologie
 
-`user_demo` and `user2_demo` are both assigned to `coach_demo`. `user3_demo` has no coach yet and
-already has one pending request to `coach2_demo` and one declined request from `coach_demo` — log in
-as `user3_demo` to test sending new requests, or as `coach2_demo` to test accepting/declining them.
+- Python / Django 4.2
+- SQLite (`db.sqlite3`, incluso e pre-popolato)
+- Bootstrap 5 + Material Icons
+- Chart.js (grafici dei progressi)
+- Gunicorn + WhiteNoise (esecuzione e file statici in produzione)
 
-## Online deployment
+## Struttura del progetto
 
-Deployed on Render (free tier): `<TODO: add your deployment URL here after deploying>`
-
-## Browser-based testing scenario
-
-1. Log in as `user_demo` / `user12345`.
-2. Go to **Workouts** → **Log a workout**, fill in the form and save: it appears in the list.
-3. Edit the workout you just created, change the duration, save, and verify the change.
-4. Go to **Goals** → **Add a goal**, then **Progress** → **Add entry**: check the weight chart updates.
-5. Log out and log in as `coach_demo` / `coach12345`.
-6. Go to **My athletes**, open one of `user_demo`'s workouts and leave a feedback comment.
-7. Log back in as `user_demo` and confirm the feedback is visible on that workout.
-8. Try to open another user's workout URL directly as `user_demo` (e.g. change the
-   workout id in the address bar to one owned by `user2_demo`) and verify access is
-   denied / redirected — this demonstrates permission enforcement.
-9. Log in as `user3_demo` / `user12345`, go to **Find a Coach**, search for "strength",
-   and send a request to a coach.
-10. Log in as `coach2_demo` / `coach12345`, go to **Requests**, and accept the pending
-    request from `user3_demo` — verify `user3_demo` now appears under "My Athletes".
-11. As `coach_demo`, open `user_demo`'s full profile from "My Athletes" (workout history,
-    goals, and progress chart), then edit one of the goals you see there and verify the change.
-12. As `user_demo`, go to **Find a Coach** and try to remove your current coach: you'll land
-    on a confirmation page first (not an instant action) before the change is applied.
-
-## Notes
-
-- Passwords above are demo credentials created only for evaluation purposes, as
-  required by the assignment; they are not real personal credentials.
-- `DEBUG` and `ALLOWED_HOSTS` are controlled through the `DJANGO_DEBUG` and
-  `DJANGO_ALLOWED_HOSTS` environment variables so the same code base can run
-  locally and in production.
+```
+FitnessTracker/
+    accounts/         utenti, autenticazione, profili e coaching
+    workouts/         allenamenti, obiettivi, progressi e feedback
+    templates/        template base condiviso
+    static/           CSS
+    db.sqlite3        database SQLite pre-popolato
+    requirements.txt  dipendenze Python
+    Procfile          comando di avvio per il deploy
+    manage.py         strumento di gestione di Django
+```
