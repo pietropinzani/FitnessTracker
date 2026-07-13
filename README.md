@@ -41,7 +41,7 @@ I dati inseriti vengono validati. Le principali validazioni:
 - registrazione con le validazioni standard di Django (password robusta, password coincidenti, username univoco) più il controllo di email non già registrata;
 - campi obbligatori vuoti segnalati con errore in stile Django.
 
-Il database SQLite (`db.sqlite3`) è incluso e già pre-popolato con dati realistici (30 allenamenti, 8 obiettivi, 19 voci di progresso, feedback e richieste di coaching) e con i seguenti account demo:
+Il database SQLite (`db.sqlite3`) è incluso e già pre-popolato con dati realistici (28 allenamenti, 6 obiettivi, 19 voci di progresso, feedback e richieste di coaching) e con i seguenti account demo:
 
 | Username | Password | Ruolo |
 |---|---|---|
@@ -82,6 +82,10 @@ Il comportamento dei permessi si può verificare dal browser così:
 2. Fare logout e accedere come `coach_demo`: da "My Athletes" aprire un allenamento di `user_demo` e lasciare un feedback.
 3. Tornare come `user_demo`: il feedback del coach è ora visibile sull'allenamento.
 4. Sempre come `user_demo`, aprire direttamente l'allenamento di un altro utente cambiando l'id nell'indirizzo (es. di `user2_demo`): l'accesso viene negato e si viene reindirizzati con un messaggio di errore.
+5. Accedere come `user3_demo` (senza coach) e andare su **Find a Coach**: è già presente una richiesta in sospeso verso `coach2_demo` (dai dati demo) — annullarla con **Cancel request**.
+6. Cercare "yoga" nel campo di ricerca, trovare `coach3_demo` e inviargli una nuova richiesta.
+7. Fare logout e accedere come `coach3_demo`: da **Requests** accettare la richiesta di `user3_demo`, che compare così tra gli atleti in **My Athletes**.
+8. Da lì aprire il profilo completo di `user3_demo` (workout, grafico progressi) e usare **Add goal** per assegnargli un obiettivo, verificando che compaia nel suo profilo.
 
 ## Tecnologie
 
