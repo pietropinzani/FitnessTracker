@@ -81,7 +81,7 @@ Il comportamento dei permessi si può verificare dal browser così:
 1. Accedere come `user_demo`: creare un allenamento (Workouts → Log a workout), poi modificarlo, aggiungere un obiettivo e una voce di progresso, verificando che il grafico del peso si aggiorni.
 2. Fare logout e accedere come `coach_demo`: da "My Athletes" aprire un allenamento di `user_demo` e lasciare un feedback.
 3. Tornare come `user_demo`: il feedback del coach è ora visibile sull'allenamento.
-4. Sempre come `user_demo`, aprire direttamente l'allenamento di un altro utente cambiando l'id nell'indirizzo (es. di `user2_demo`): l'accesso viene negato e si viene reindirizzati con un messaggio di errore.
+4. Sempre come `user_demo`, provare a modificare direttamente un obiettivo di un altro utente cambiando l'id nell'indirizzo (cambia `/goals/<id>/edit/` con l'id di un obiettivo di `user2_demo`, ad esempio `/goals/5/edit/`): compare il messaggio "You do not have permission to perform this action." e si viene reindirizzati alla dashboard.
 5. Accedere come `user3_demo` (senza coach) e andare su **Find a Coach**: è già presente una richiesta in sospeso verso `coach2_demo` (dai dati demo) — annullarla con **Cancel request**.
 6. Cercare "yoga" nel campo di ricerca, trovare `coach3_demo` e inviargli una nuova richiesta.
 7. Fare logout e accedere come `coach3_demo`: da **Requests** accettare la richiesta di `user3_demo`, che compare così tra gli atleti in **My Athletes**.
